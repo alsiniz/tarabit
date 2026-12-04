@@ -1,0 +1,26 @@
+[build-system]
+requires = ["uv_build==0.13.9"]
+build-backend = "uv_build"
+
+[project]
+name = "tarabit"
+version = "0.1.0"
+description = "Local continuous-pitch audio-to-chiptune conversion"
+readme = "README.md"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "numpy==2.5.5",
+    "scipy==1.18.1",
+]
+
+[project.scripts]
+tarabit = "tarabit.cli:main"
+
+[dependency-groups]
+dev = ["pytest==9.2.0"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.uv]
+environments = ["sys_platform == 'linux'"]
