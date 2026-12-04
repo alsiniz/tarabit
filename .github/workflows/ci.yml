@@ -54,3 +54,11 @@ jobs:
           name: tarabit-voicing-audition
           path: benchmark-output/voicing/
           if-no-files-found: error
+      - if: matrix.python == '3.12'
+        run: uv run --locked --no-sync python scripts/note_demo.py benchmark-output/notes
+      - if: matrix.python == '3.12'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: tarabit-note-comparison
+          path: benchmark-output/notes/
+          if-no-files-found: error

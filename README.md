@@ -22,6 +22,17 @@ Square is the default waveform, and the pulse duty cycle accepts 0.05 through 0.
 
 Use `--bridge-gaps-ms 20` to try the experimental short-gap repair on a held tone. See the [repair results and A/B instructions](docs/voicing-repair.md).
 
+## Transcribe and render notes
+
+The experimental note workflow exports an editable pitch-and-timing score and renders it with a plucked chip instrument.
+
+```sh
+uv run --locked --offline tarabit-notes transcribe input.wav notes.json
+uv run --locked --offline tarabit-notes render notes.json output.wav
+```
+
+See the [note workflow and A/B comparison](docs/note-transcription.md).
+
 ## Listen and verify
 
 ```sh
