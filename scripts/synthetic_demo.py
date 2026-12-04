@@ -48,6 +48,26 @@ def make_phrase() -> tuple[np.ndarray, np.ndarray, dict[str, slice]]:
     return audio, target, regions
 
 
+def make_voicing_phrase() -> tuple[np.ndarray, np.ndarray]:
+    """Generate isolated phase interference, a competing pluck and short rests."""
+    time = np.arange(2 * RATE) / RATE
+    target = 238.7 * np.exp2(9 * np.sin(2 * np.pi * 3.3 * time) / 1200)
+    phase = 2 * np.pi * np.cumsum(target) / RATE
+    active = (time >= 0.15) & (time < 1.85) & ~((time >= 1.5) & (time < 1.515))
+    signal = (0.26 * np.sin(phase) + 0.065 * np.sin(2 * phase + 0.4)) * active
+    interference = signal.copy()
+    start = round(0.85 * RATE)
+    end = start + round(0.035 * RATE)
+    interference[start:end] *= -0.235
+
+    pluck = np.arange(round(0.010 * RATE)) / RATE
+    signal[start : start + pluck.size] += (
+        0.35 * np.sin(2 * np.pi * 317.64 * pluck) * np.exp(-48 * pluck)
+    )
+    known = np.where(active, target, 0)
+    return np.concatenate((interference, signal)), np.tile(known, 2)
+
+
 def measure_pitch(source: Path, target: np.ndarray, regions: dict[str, slice]) -> dict:
     rate, audio = read_wav(source)
     track = track_pitch(audio, rate)

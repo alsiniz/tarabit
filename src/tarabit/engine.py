@@ -7,6 +7,7 @@ from .audio import read_wav, write_wav
 from .pitch import PitchSettings, track_pitch
 from .representation import PitchTrack
 from .synthesis import SynthesisSettings, render
+from .voicing import bridge_short_gaps
 
 
 def convert(
@@ -15,6 +16,7 @@ def convert(
     *,
     pitch: PitchSettings = PitchSettings(),
     synthesis: SynthesisSettings = SynthesisSettings(),
+    bridge_gaps_ms: float = 0,
     check_cancelled: Callable[[], None] | None = None,
 ) -> PitchTrack:
     if source.resolve() == destination.resolve() or (
@@ -26,7 +28,8 @@ def convert(
     sample_rate, samples = read_wav(source)
     analysis = track_pitch(samples, sample_rate, pitch, check_cancelled=check_cancelled)
     del samples
-    output = render(analysis, synthesis, check_cancelled=check_cancelled)
+    render_track = bridge_short_gaps(analysis, bridge_gaps_ms, check_cancelled=check_cancelled)
+    output = render(render_track, synthesis, check_cancelled=check_cancelled)
     if check_cancelled is not None:
         check_cancelled()
     write_wav(destination, sample_rate, output)

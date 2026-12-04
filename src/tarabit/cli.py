@@ -23,6 +23,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--duty-cycle", type=float, default=0.25, help="pulse width (0.05–0.95)")
     parser.add_argument("--fmin", type=float, default=55.0, help="minimum pitch in Hz")
     parser.add_argument("--fmax", type=float, default=2000.0, help="maximum pitch in Hz")
+    parser.add_argument(
+        "--bridge-gaps-ms", type=float, default=0,
+        help="bridge brief gaps in otherwise continuous pitch up to this many milliseconds",
+    )
     parser.add_argument("--version", action="version", version="%(prog)s " + version("tarabit"))
     args = parser.parse_args(argv)
     try:
@@ -31,6 +35,7 @@ def main(argv: list[str] | None = None) -> int:
             args.output,
             pitch=PitchSettings(args.fmin, args.fmax),
             synthesis=SynthesisSettings(args.waveform, args.duty_cycle),
+            bridge_gaps_ms=args.bridge_gaps_ms,
         )
     except KeyboardInterrupt:
         print("tarabit: cancelled", file=sys.stderr)
