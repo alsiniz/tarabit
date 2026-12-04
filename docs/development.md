@@ -10,6 +10,8 @@ The renderer interpolates log-frequency and RMS separately inside each contiguou
 
 Future extractors should populate the same frame-aligned representation. Independent voices can each own a pitch track backed by a shared audio time base. Keep derived notes, explicit reference pitches and cents offsets, ornaments, percussion events, instrument assignments and channel assignments in a separate edit or arrangement layer. Use quantization only as an explicit transformation. Pitch-bend-aware MIDI is an export target.
 
+The [note transcription workflow](note-transcription.md) derives a sample-aligned monophonic score from the raw track and renders it with a per-note envelope using the same bandlimited oscillators. The score stores reference pitches in Hz and pitch curves in cents.
+
 ## Development on Bazzite
 
 Use a user-local uv installation and an isolated environment in the checkout. The Linux wheel lock includes dependencies and hashes. The pinned uv version also supplies the pinned build backend. On the target x86-64 machine, a host Python or uv-managed CPython is suitable.
