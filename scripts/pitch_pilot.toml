@@ -1,0 +1,36 @@
+# Public audio used only for the local, unlabelled pitch-tracking pilot.
+[[recording]]
+id = "oud_a2"
+source = "https://freesound.org/people/hammondman/sounds/172683/"
+media = "https://cdn.freesound.org/previews/172/172683_3222989-hq.mp3"
+source_sha256 = "e73c93138bf080cefc84c2bb84518f5d6b65a4f882690676ecda752ad088f1da"
+license = "https://creativecommons.org/publicdomain/zero/1.0/"
+attribution = "a2.wav by hammondman"
+end_seconds = 2.8
+
+[[recording]]
+id = "qanun"
+source = "https://commons.wikimedia.org/wiki/File:ArabicQanunSample.ogg"
+media = "https://upload.wikimedia.org/wikipedia/commons/4/49/ArabicQanunSample.ogg"
+source_sha256 = "1000750f6f6c286730d1070da4e070a14145ce352fe25bf74036e18c527b1233"
+license = "https://creativecommons.org/licenses/by-sa/2.5/"
+attribution = "ArabicQanunSample.ogg by Ariel Qassis"
+end_seconds = 10.0
+
+[[recording]]
+id = "ney"
+source = "https://freesound.org/people/avnonsen/sounds/440817/"
+media = "https://cdn.freesound.org/previews/440/440817_9068944-hq.mp3"
+source_sha256 = "5bd9c1eec57af615e90f0d4ff6d1eb5e7adac553b8511e3b1fad0b283e8112ca"
+license = "https://creativecommons.org/publicdomain/zero/1.0/"
+attribution = "Ney Melody_09.wav by avnonsen"
+end_seconds = 10.0
+
+[[recording]]
+id = "arabic_recitation"
+source = "https://commons.wikimedia.org/wiki/File:Adhan_wiki.oga"
+media = "https://upload.wikimedia.org/wikipedia/commons/1/16/Adhan_wiki.oga"
+source_sha256 = "b42b66fd80c1c2fc9d53f5ee561e0761912e51d762ba1d22d7d909b5966a913e"
+license = "https://creativecommons.org/licenses/by-sa/3.0/"
+attribution = "Adhan wiki.oga by Jarih"
+end_seconds = 10.0

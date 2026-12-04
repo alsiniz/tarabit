@@ -6,6 +6,8 @@ Monophonic WAV-to-WAV CLI with YIN-style analysis, an unquantized pitch track, s
 
 ## v0.2.0 · Monophonic engine validation
 
+The [pitch benchmark](docs/pitch-benchmark.md) records a synthetic reference comparison and an unlabelled pilot. Next, collect annotated excerpts and evaluate the audible differences, starting with qanun and Arabic vocal boundaries.
+
 - Evaluate optional TorchCREPE on CPU and CUDA against the conventional baseline. Pin compatible wheels and verify the provenance, redistribution terms and hashes of model assets. Manage model cache integrity and offline use in the inference layer.
 - Build a reproducible evaluation set of isolated Arabic vocals, oud, qanun and ney using properly licensed material. Include neutral and non-grid intervals, melisma, glissando, sustained vibrato, ornaments, unstable attacks and silence. Annotate reference pitch and voicing where practical and record passages with ambiguous references.
 - Measure cents error on voiced frames, octave errors, voicing precision/recall, onset and offset errors, processing time relative to audio duration, peak RAM and peak VRAM. Record hardware, software versions, model revision, thresholds and batch size with each comparison.

@@ -20,6 +20,12 @@ class PitchSettings:
             raise ValueError("require 20 Hz <= fmin < fmax <= sample rate / 4")
 
 
+def frame_rms(samples: NDArray[np.float64], center: int, hop: int) -> float:
+    """Measure level in one hop-sized window centered on a frame."""
+    local = samples[max(0, center - hop // 2) : center + (hop + 1) // 2]
+    return float(np.sqrt(np.mean(local * local)))
+
+
 def track_pitch(
     samples: NDArray[np.float64],
     sample_rate: int,
@@ -54,8 +60,7 @@ def track_pitch(
     for i, center in enumerate(centers):
         if check_cancelled is not None:
             check_cancelled()
-        local = samples[max(0, center - hop // 2) : center + (hop + 1) // 2]
-        rms[i] = np.sqrt(np.mean(local * local))
+        rms[i] = frame_rms(samples, center, hop)
         if rms[i] < 0.001:
             continue
 

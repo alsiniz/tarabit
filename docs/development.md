@@ -72,7 +72,7 @@ The project license is an owner decision.
 
 ## First v0.2 experiment
 
-Start with a repeatable CPU evaluation using the current YIN tracker. A small set of short, isolated Arabic vocal, oud, qanun and ney excerpts is enough to expose the first failure modes. Pick excerpts that exercise pitch around attacks and rests as well as sustained intonation, slides, vibrato and melisma.
+Use the [pitch benchmark](pitch-benchmark.md) to establish a repeatable CPU evaluation on the current YIN tracker. It includes a generated reference, a local recording manifest and an optional TorchCREPE CPU candidate. A small set of short, isolated Arabic vocal, oud, qanun and ney excerpts is enough to expose the first failure modes. Pick excerpts that exercise pitch around attacks and rests as well as sustained intonation, slides, vibrato and melisma.
 
 1. Record the source, license or permission, clip boundaries and file hash. Keep audio in local fixture storage. Mark confidently voiced and unvoiced spans, add a continuous pitch reference where practical, and mark ambiguous regions separately. Reserve some excerpts for checking changes after tuning.
 2. Run the current tracker and save its raw pitch and voicing, a summary report and the rendered WAV. Report median and 95th-percentile absolute error in cents on mutually voiced reference frames, and report octave errors, missed and spurious voicing, and boundary timing separately. Listen to each original and render at similar playback levels. Mark where intonation, ornaments, attacks or rests change audibly.
