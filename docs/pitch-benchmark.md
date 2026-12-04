@@ -46,6 +46,8 @@ uv run --locked --offline python scripts/benchmark_pitch.py \
 
 Scoring uses the closest tracker frame to each reference time. Mutually voiced frames contribute to median and 95th-percentile absolute cents error. An octave error is a pitch difference within 50 cents of a nonzero octave multiple. Precision and recall include missed and spurious voicing, with ambiguous rows excluded. Boundary timing uses midpoints between adjacent known reference rows at most 20 ms apart, matched to same-direction tracker transitions within 100 ms. These scores measure voicing transitions. Continuous pitch can change note while remaining voiced.
 
+Use the [voicing-repair experiment](voicing-repair.md) to compare raw and repaired renders with the same pitch settings. The benchmark reports raw and repaired scores separately.
+
 ## Optional TorchCREPE CPU candidate
 
 Use the separate CPython 3.12 environment on x86-64 Linux. Its requirements pin the CPU wheels and package versions. The benchmark verifies the SHA-256 of the bundled tiny checkpoint before loading it. Inference uses local weights, a weighted peak decoder without dithering, a 5 ms hop and a periodicity gate of 0.5. Invoke the candidate through the benchmark script to compare pitch tracks.

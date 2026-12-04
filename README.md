@@ -20,6 +20,8 @@ The CLI takes little-endian PCM or IEEE float RIFF WAV at 8–192 kHz with up to
 
 Square is the default waveform, and the pulse duty cycle accepts 0.05 through 0.95. The default pitch search is 55–2000 Hz. Use `--fmin` and `--fmax` to narrow the search for an isolated voice or instrument. The engine retains framewise Hz, periodicity confidence, voicing and dynamics. Rendered pitch uses continuous log-frequency interpolation with no tuning-grid quantization.
 
+Use `--bridge-gaps-ms 20` to try the experimental short-gap repair on a held tone. See the [repair results and A/B instructions](docs/voicing-repair.md).
+
 ## Listen and verify
 
 ```sh

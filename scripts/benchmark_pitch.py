@@ -26,6 +26,7 @@ from tarabit.audio import read_wav, write_wav
 from tarabit.pitch import PitchSettings, track_pitch
 from tarabit.representation import PitchTrack
 from tarabit.synthesis import SynthesisSettings, WAVEFORMS, render
+from tarabit.voicing import bridge_short_gaps
 
 
 @dataclass(frozen=True, slots=True)
@@ -74,11 +75,15 @@ def load_manifest(path: Path) -> list[Clip]:
     return clips
 
 
-def _synthetic_clip(directory: Path) -> Clip:
-    from synthetic_demo import RATE, make_phrase
+def _synthetic_clip(directory: Path, *, voicing: bool = False) -> Clip:
+    from synthetic_demo import RATE, make_phrase, make_voicing_phrase
 
-    signal, target, _ = make_phrase()
-    audio = directory / "synthetic.wav"
+    if voicing:
+        signal, target = make_voicing_phrase()
+    else:
+        signal, target, _ = make_phrase()
+    clip_id = "synthetic-voicing" if voicing else "synthetic"
+    audio = directory / f"{clip_id}.wav"
     reference = directory / "reference.csv"
     write_wav(audio, RATE, signal)
     indices = np.arange(0, target.size, round(0.005 * RATE))
@@ -87,7 +92,7 @@ def _synthetic_clip(directory: Path) -> Clip:
         write.writerow(REFERENCE_HEADER)
         write.writerows(zip(indices / RATE, target[indices], strict=True))
     return Clip(
-        "synthetic", audio, _sha256(audio), "scripts/synthetic_demo.py",
+        clip_id, audio, _sha256(audio), "scripts/synthetic_demo.py",
         "Tarabit generated fixture", "Tarabit", reference=reference,
     )
 
@@ -117,6 +122,7 @@ def _write_track(path: Path, track: PitchTrack) -> None:
 
 def _run_clip(
     clip: Clip, output: Path, tracker, pitch: PitchSettings, synthesis: SynthesisSettings,
+    bridge_gaps_ms: float,
 ) -> dict:
     rate, samples = read_wav(clip.audio)
     if _sha256(clip.audio) != clip.sha256:
@@ -129,12 +135,13 @@ def _run_clip(
     analysis = tracker(audio, rate, pitch)
     analysis_seconds = perf_counter() - start_time
     metrics = score(analysis, *reference) if reference is not None else None
+    render_track = bridge_short_gaps(analysis, bridge_gaps_ms)
     directory = output / clip.id
     directory.mkdir()
     write_wav(directory / "original.wav", rate, audio)
     _write_track(directory / "pitch.csv", analysis)
-    write_wav(directory / "render.wav", rate, render(analysis, synthesis))
-    return {
+    write_wav(directory / "render.wav", rate, render(render_track, synthesis))
+    report = {
         "id": clip.id,
         "source": clip.source,
         "license": clip.license,
@@ -151,6 +158,12 @@ def _run_clip(
         "voiced_frames": int(analysis.voiced.sum()),
         "scores": metrics,
     }
+    if bridge_gaps_ms:
+        _write_track(directory / "render-pitch.csv", render_track)
+        write_wav(directory / "render-raw.wav", rate, render(analysis, synthesis))
+        report["bridged_frames"] = int((render_track.voiced & ~analysis.voiced).sum())
+        report["render_scores"] = score(render_track, *reference) if reference is not None else None
+    return report
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -158,12 +171,14 @@ def main(argv: list[str] | None = None) -> int:
     inputs = parser.add_mutually_exclusive_group(required=True)
     inputs.add_argument("--manifest", type=Path)
     inputs.add_argument("--synthetic", action="store_true")
+    inputs.add_argument("--synthetic-voicing", action="store_true")
     parser.add_argument("--output", type=Path, required=True, help="new output directory")
     parser.add_argument("--tracker", choices=["yin", "torchcrepe"], default="yin")
     parser.add_argument("--fmin", type=float, default=55)
     parser.add_argument("--fmax", type=float, default=2000)
     parser.add_argument("--waveform", choices=WAVEFORMS, default="square")
     parser.add_argument("--duty-cycle", type=float, default=0.25)
+    parser.add_argument("--bridge-gaps-ms", type=float, default=0)
     args = parser.parse_args(argv)
     try:
         pitch = PitchSettings(args.fmin, args.fmax)
@@ -183,7 +198,10 @@ def main(argv: list[str] | None = None) -> int:
             workspace = Path(temp)
             results = workspace / "results"
             results.mkdir()
-            clips = [_synthetic_clip(workspace)] if args.synthetic else load_manifest(args.manifest)
+            if args.synthetic or args.synthetic_voicing:
+                clips = [_synthetic_clip(workspace, voicing=args.synthetic_voicing)]
+            else:
+                clips = load_manifest(args.manifest)
             report = {
                 "schema_version": 1,
                 "tracker": tracker_details,
@@ -192,11 +210,15 @@ def main(argv: list[str] | None = None) -> int:
                 "software": {name: version(name) for name in ("tarabit", "numpy", "scipy")},
                 "python": platform.python_version(),
                 "platform": platform.platform(),
-                "clips": [_run_clip(clip, results, tracker, pitch, synthesis) for clip in clips],
+                "bridge_gaps_ms": args.bridge_gaps_ms,
+                "clips": [
+                    _run_clip(clip, results, tracker, pitch, synthesis, args.bridge_gaps_ms)
+                    for clip in clips
+                ],
                 "process_peak_rss_kib": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
             }
-            if args.synthetic:
-                shutil.copyfile(workspace / "reference.csv", results / "synthetic" / "reference.csv")
+            if args.synthetic or args.synthetic_voicing:
+                shutil.copyfile(workspace / "reference.csv", results / clips[0].id / "reference.csv")
             (results / "report.json").write_text(
                 json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8"
             )

@@ -97,3 +97,36 @@ def test_invalid_fixture_leaves_no_published_output(fixture, tmp_path, problem, 
     assert run.returncode == 1
     assert message in run.stderr and "Traceback" not in run.stderr
     assert not output.exists()
+
+
+def test_gap_repair_fills_the_held_tone_without_extending_octave_errors(tmp_path):
+    output = tmp_path / "voicing"
+    run = _run("--synthetic-voicing", "--bridge-gaps-ms", "20", "--output", output)
+    assert run.returncode == 0, run.stderr
+    clip = json.loads((output / "report.json").read_text())["clips"][0]
+    raw, repaired = clip["scores"], clip["render_scores"]
+    assert clip["bridged_frames"] == 4
+    assert raw["missed_voiced"] == 7 and repaired["missed_voiced"] == 3
+    assert raw["octave_errors"] == repaired["octave_errors"] == 5
+    assert raw["spurious_voiced"] == repaired["spurious_voiced"]
+
+    directory = output / "synthetic-voicing"
+    raw_track = np.loadtxt(directory / "pitch.csv", delimiter=",", skiprows=1)
+    effective = np.loadtxt(directory / "render-pitch.csv", delimiter=",", skiprows=1)
+    changes = raw_track[:, 2] != effective[:, 2]
+    np.testing.assert_allclose(raw_track[changes, 1], [0.86, 0.865, 0.87, 0.875])
+
+    cli_output = tmp_path / "cli.wav"
+    command = subprocess.run(
+        [sys.executable, "-m", "tarabit", str(directory / "original.wav"), str(cli_output),
+         "--bridge-gaps-ms", "20"],
+        capture_output=True, text=True, check=False,
+    )
+    assert command.returncode == 0, command.stderr
+    rate, cli_samples = wavfile.read(cli_output)
+    baseline_rate, baseline = wavfile.read(directory / "render-raw.wav")
+    assert rate == baseline_rate == 24000
+    assert cli_samples.shape == baseline.shape
+    interior = slice(round(0.863 * rate), round(0.872 * rate))
+    assert not baseline[interior].any()
+    assert cli_samples[interior].any()
