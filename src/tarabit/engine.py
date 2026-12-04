@@ -10,6 +10,13 @@ from .synthesis import SynthesisSettings, render
 from .voicing import bridge_short_gaps
 
 
+def require_distinct_paths(source: Path, destination: Path) -> None:
+    if source.resolve() == destination.resolve() or (
+        destination.exists() and source.exists() and source.samefile(destination)
+    ):
+        raise ValueError("input and output must be different files")
+
+
 def convert(
     source: Path,
     destination: Path,
@@ -19,10 +26,7 @@ def convert(
     bridge_gaps_ms: float = 0,
     check_cancelled: Callable[[], None] | None = None,
 ) -> PitchTrack:
-    if source.resolve() == destination.resolve() or (
-        destination.exists() and source.exists() and source.samefile(destination)
-    ):
-        raise ValueError("input and output must be different files")
+    require_distinct_paths(source, destination)
     if check_cancelled is not None:
         check_cancelled()
     sample_rate, samples = read_wav(source)

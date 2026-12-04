@@ -15,6 +15,7 @@ dependencies = [
 
 [project.scripts]
 tarabit = "tarabit.cli:main"
+tarabit-notes = "tarabit.notes_cli:main"
 
 [dependency-groups]
 dev = ["pytest==9.2.0"]
