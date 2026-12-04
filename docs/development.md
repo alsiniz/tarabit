@@ -70,6 +70,16 @@ A current Bazzite NVIDIA driver with CUDA 12.8 support is appropriate. NVIDIA li
 
 The project license is an owner decision.
 
+## First v0.2 experiment
+
+Start with a repeatable CPU evaluation using the current YIN tracker. A small set of short, isolated Arabic vocal, oud, qanun and ney excerpts is enough to expose the first failure modes. Pick excerpts that exercise pitch around attacks and rests as well as sustained intonation, slides, vibrato and melisma.
+
+1. Record the source, license or permission, clip boundaries and file hash. Keep audio in local fixture storage. Mark confidently voiced and unvoiced spans, add a continuous pitch reference where practical, and mark ambiguous regions separately. Reserve some excerpts for checking changes after tuning.
+2. Run the current tracker and save its raw pitch and voicing, a summary report and the rendered WAV. Report median and 95th-percentile absolute error in cents on mutually voiced reference frames, and report octave errors, missed and spurious voicing, and boundary timing separately. Listen to each original and render at similar playback levels. Mark where intonation, ornaments, attacks or rests change audibly.
+3. Run the same evaluation with a TorchCREPE CPU candidate using the same renderer and settings. Compare the results per excerpt so improvements on one sound cannot hide regressions on another. Use the errors and listening notes to decide which tracker controls need work and where the optional backend helps.
+
+Run the Bazzite CUDA readiness probe in parallel if the development machine is available. Once the CPU candidate works, use the RTX 4070 SUPER to measure inference speed and peak VRAM. The [roadmap](../ROADMAP.md#v020--monophonic-engine-validation) sets the listening gate for full-song work.
+
 ## Open technical risks
 
 - Competing partials, breath noise, string attacks, reverb and source bleed can cause octave errors or false voicing. The 5 ms hop and analysis window can soften very short ornaments. Narrow input pitch ranges can improve tracking on isolated material.
